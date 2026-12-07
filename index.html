@@ -58,21 +58,28 @@ progress{display:block;width:100%;height:7px;margin:13px 0 16px;border:0;border-
 progress::-webkit-progress-bar{background:#e4ede8}
 progress::-webkit-progress-value{background:linear-gradient(90deg,#217a72,#51a393)}
 progress::-moz-progress-bar{background:#217a72}
-.board{width:100%;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));border:2px solid #254d50;border-radius:8px;overflow:hidden;background:#264b4d;container-type:inline-size}
-.square,.block{min-width:0;min-height:0;aspect-ratio:1;border:0;border-radius:0}
+.board-frame{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:25px auto;gap:3px}
+.number-rail{display:grid;text-align:center;color:#305954}
+.number-rail.top{grid-column:2;grid-row:1;grid-template-columns:repeat(var(--columns),minmax(0,1fr))}
+.number-rail.left{grid-column:1;grid-row:2;grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+.number-rail button{border:0;border-radius:5px;background:none;padding:0;min-width:0;min-height:0;font-size:.73rem;font-weight:800}
+.number-rail button:hover,.number-rail button[aria-pressed=true]{background:#d6eee7}
+.number-rail button:focus-visible{outline-offset:0}
+.board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));outline:1px solid #254d50;border-radius:4px;overflow:hidden;background:#264b4d}
+.square,.block{min-width:0;min-height:0;aspect-ratio:1}
 .block{background:#234649}
-.square{position:relative;display:grid;place-items:center;padding:0;background:#fcfdf9;box-shadow:inset -1px -1px #cad9d2;line-height:1;font-weight:850;font-size:clamp(.65rem,3.8cqw,1.22rem);touch-action:manipulation}
-.square:hover{background:#e2f4ee}
+.square{position:relative;background:#fcfdf9;box-shadow:inset -1px -1px #cad9d2}
 .square.placed{background:#e8f3eb}
 .square.active{background:#bce6da}
-.square:focus-visible{outline-offset:-3px;z-index:1}
 .square.key{background:#ffe5cb}
 .square.key.active{background:#ffcf9f}
-.square.start .letter{transform:translateY(12%)}
-.square.key .letter{transform:translate(-12%,-10%)}
-.square.start.key .letter{transform:none}
-.cell-no{position:absolute;top:2px;left:2px;color:#245552;font-weight:750;font-size:clamp(.39rem,1.7cqw,.64rem)}
-.key-no{position:absolute;bottom:2px;right:2px;color:#73300d;background:#ffc693;border-radius:2px;padding:1px 2px;font-weight:850;font-size:clamp(.43rem,1.8cqw,.66rem)}
+.square input,.mcell input{display:block;width:100%;height:100%;min-height:0;border:0;border-radius:0;padding:0;background:transparent;color:inherit;text-align:center;font-size:16px;font-weight:850;line-height:1;caret-color:#176c69}
+.square input:focus-visible,.mcell input:focus-visible{outline:2px solid #087c99;outline-offset:-2px}
+.square.key input{padding:0 3px 4px 0}
+.key-no{position:absolute;bottom:1px;right:1px;color:#73300d;background:#ffc693;border-radius:2px;padding:1px;font-weight:850;font-size:clamp(.46rem,1.8vw,.65rem);line-height:1;pointer-events:none}
+.grid-validation{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;margin:12px 0 0 27px}
+.grid-validation .feedback{margin:0}
+#editor-mobile:empty,#editor-home:empty{display:none}
 .clue-index{margin-top:12px}
 .clue-index summary{padding:10px 0;font-weight:750;cursor:pointer}
 .clue-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -81,17 +88,15 @@ progress::-moz-progress-bar{background:#217a72}
 .clue-nav button{min-width:43px;min-height:44px;padding:5px;font-size:.81rem}
 .legend .swatch{display:grid;place-items:center;color:#73300d;font-size:.63rem;font-weight:850}
 .mcell{position:relative;display:grid;place-items:center;border:1px solid #dd9d75;background:linear-gradient(160deg,#fff8eb,var(--peach));color:#8b3717;font-weight:850}
-.mcell small{position:absolute;top:3px;left:4px;font-size:.58rem}
+.mcell small{position:absolute;top:2px;left:4px;font-size:.62rem;pointer-events:none}
+.mcell input{padding-top:8px;color:#763419;border-radius:7px}
 .rail{display:grid;gap:16px;position:sticky;top:14px}
 .editor{background:#f8fcf8}
 .editor-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .editor-kicker .kicker{margin:0}
-.close-editor{display:none}
+
 .clue{font-size:clamp(1.16rem,2.3vw,1.42rem);font-weight:750;line-height:1.28;margin:0 0 12px;letter-spacing:-.025em}
-.input-label{display:block;font-weight:700;font-size:.83rem;margin-bottom:5px}
-.answer-line{display:flex;gap:8px}
-input{width:100%;min-width:0;min-height:46px;padding:8px 11px;background:white;color:var(--ink);border:1px solid #96b8b0;border-radius:11px;font-size:16px}
-input[readonly]{background:#e7f3eb}
+
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:8px}
 .actions .glass{font-size:.87rem}
 .hint{background:#e5f3ed;border-radius:11px;padding:9px 11px;margin:10px 0 0;font-size:.91rem}
@@ -108,13 +113,16 @@ input[readonly]{background:#e7f3eb}
 footer{padding:18px 0 26px;color:var(--muted);font-size:.83rem;text-align:center}
 dialog{max-width:min(420px,calc(100% - 24px));margin:auto;border:1px solid var(--line);border-radius:22px;color:var(--ink);background:#fafdf8;padding:22px;box-shadow:0 14px 60px #123c3c4d}
 dialog::backdrop{background:#0d373b77}
-#word-dialog{padding:0;width:100%;max-height:calc(100% - 20px);overflow:auto}
-#word-dialog .card{border:0;box-shadow:none;padding:17px}
-#word-dialog .close-editor{display:inline-block}
+
 @media(max-width:820px){
   .wrap{width:min(680px,calc(100% - 28px))}
   .layout{display:block}
   .rail{position:static;margin-top:14px}
+  #editor-mobile{margin-bottom:9px}
+  #editor-mobile .editor{padding:11px;border-radius:12px;box-shadow:none;background:#eef7f1}
+  #editor-mobile .clue{font-size:1rem;margin-bottom:0}
+  #editor-mobile .actions .glass{min-height:36px;padding:6px 10px}
+  #editor-mobile .editor-kicker{margin-bottom:4px}
   .hero-art{opacity:.76}
   .hero-art::after{right:33px;width:144px;height:144px}
 }
@@ -129,7 +137,6 @@ dialog::backdrop{background:#0d373b77}
   .instructions{font-size:.87rem;margin:12px 0;gap:4px}
   .card{border-radius:19px;padding:12px}
   .grid-head h2{font-size:1.2rem}
-  .answer-line .primary{padding-inline:11px}
 }
 @media(max-width:360px){.wrap{width:calc(100% - 22px)}.card{padding:10px}.hero-copy{max-width:100%}.art-tiles{opacity:.42}}
 </style>
@@ -151,14 +158,23 @@ dialog::backdrop{background:#0d373b77}
     </div>
   </section>
   <div class="instructions">
-    <span>Touche une case pour ouvrir l’indice du mot.</span>
+    <span>Choisissez un mot et écrivez une lettre par case.</span>
     <a class="legend" href="#mystery"><span class="swatch" aria-hidden="true">1</span>Les chiffres orange donnent l’ordre du mot mystère.</a>
   </div>
   <div class="layout">
     <section class="card grid-card" aria-labelledby="grid-title">
       <div class="grid-head"><h2 id="grid-title">La grille</h2><span class="count" id="count" aria-live="polite">0 / 15 mots</span></div>
       <progress id="progress" value="0" max="15" aria-label="Mots placés"></progress>
-      <div id="grid" class="board" aria-label="Grille de mots croisés" role="group"></div>
+      <div id="editor-mobile"></div>
+      <div class="board-frame" id="board-frame">
+        <div class="number-rail top" id="vertical-numbers" role="group" aria-label="Numéros des mots verticaux"></div>
+        <div class="number-rail left" id="horizontal-numbers" role="group" aria-label="Numéros des mots horizontaux"></div>
+        <div id="grid" class="board" aria-label="Grille de mots croisés" role="group" aria-describedby="clue"></div>
+      </div>
+      <div class="grid-validation">
+        <button class="primary" type="button" id="validate">Valider ce mot</button>
+        <p class="feedback" id="word-feedback" role="status"></p>
+      </div>
       <details class="clue-index">
         <summary>Choisir un mot par son numéro</summary>
         <div class="clue-columns">
@@ -172,17 +188,8 @@ dialog::backdrop{background:#0d373b77}
         <section class="card editor" id="editor" aria-labelledby="word-title">
           <div class="editor-kicker">
             <h2 class="kicker" id="word-title">Indice</h2>
-            <button type="button" class="quiet close-editor" id="close-editor">Voir la grille</button>
           </div>
           <p class="clue" id="clue"></p>
-          <form id="word-form">
-            <label class="input-label" id="word-label" for="answer">Ta réponse</label>
-            <div class="answer-line">
-              <input id="answer" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="clue word-feedback">
-              <button class="primary" type="submit" id="validate">Valider</button>
-            </div>
-          </form>
-          <p class="feedback" id="word-feedback" role="status"></p>
           <p class="hint" id="hint" hidden></p>
           <div class="actions">
             <button class="glass" type="button" id="help">Un indice</button>
@@ -194,14 +201,10 @@ dialog::backdrop{background:#0d373b77}
       </div>
       <section class="card mystery" id="mystery" aria-labelledby="mystery-title">
         <h2 id="mystery-title">Le mot mystère</h2>
-        <p id="mystery-clue">Repère les cases orange dans la grille. Lis leurs lettres dans l’ordre des chiffres, de 1 à 7.</p>
-        <div class="mystery-letters" id="mystery-letters" aria-label="Lettres du mot mystère"></div>
+        <p id="mystery-clue">Recopiez chaque lettre orange dans la case qui porte le même numéro.</p>
         <form id="mystery-form">
-          <label class="input-label" for="mystery-answer">Ton mot en 7 lettres</label>
-          <div class="answer-line">
-            <input id="mystery-answer" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" aria-describedby="mystery-clue mystery-feedback">
-            <button class="primary" type="submit" id="mystery-submit">Valider</button>
-          </div>
+          <div class="mystery-letters" id="mystery-letters" role="group" aria-label="Lettres du mot mystère"></div>
+          <button class="primary" type="submit" id="mystery-submit">Valider le mot mystère</button>
         </form>
         <p class="feedback" id="mystery-feedback" role="status"></p>
         <p class="hint result" id="finished" role="status" hidden></p>
@@ -210,7 +213,6 @@ dialog::backdrop{background:#0d373b77}
   </div>
 </main>
 <footer class="wrap">EDIAD · La posture professionnelle de l’ADVF</footer>
-<dialog id="word-dialog" aria-labelledby="word-title"></dialog>
 <dialog id="reset-dialog" aria-labelledby="reset-title">
   <h2 id="reset-title">Recommencer la grille ?</h2>
   <p>Les réponses de cette partie seront effacées sur cet appareil.</p>
@@ -221,20 +223,20 @@ dialog::backdrop{background:#0d373b77}
 </dialog>
 <script>
 const entries = [
-  ['CONTRAT', 'Quel document fixe les conditions de ton emploi ?', 'Le document dont il est question est signé au début de la relation de travail.'],
-  ['EMPATHIE', 'Quelle qualité t’aide à comprendre ce que la personne ressent ?', 'Tu te mets à sa place pour mieux comprendre son émotion.'],
-  ['DISCRÉTION', 'Quelle attitude adoptes-tu pour préserver la vie privée de la personne ?', 'Ce que tu apprends au domicile sur sa vie privée reste dans le cadre professionnel.'],
-  ['POSTURE', 'Complète le titre du cours. « La … professionnelle de l’ADVF ».', 'C’est ta façon de te comporter dans ton rôle professionnel.'],
+  ['CONTRAT', 'Quel document fixe les conditions de votre emploi ?', 'Le document dont il est question est signé au début de la relation de travail.'],
+  ['EMPATHIE', 'Quelle qualité vous aide à comprendre ce que la personne ressent ?', 'Vous vous mettez à sa place pour mieux comprendre son émotion.'],
+  ['DISCRÉTION', 'Quelle attitude adoptez-vous pour préserver la vie privée de la personne ?', 'Ce que vous apprenez au domicile sur sa vie privée reste dans le cadre professionnel.'],
+  ['POSTURE', 'Complétez le titre du cours. « La … professionnelle de l’ADVF ».', 'C’est votre façon d’agir dans votre rôle professionnel.'],
   ['RETRAIT', 'Quel mot complète « droit de … » face à un danger grave et imminent ?', 'Ce mot vient du verbe « se retirer ».'],
-  ['ÉCOUTE', 'Quand tu laisses la personne parler et que tu reformules, tu pratiques l’…', 'Tu prêtes attention à ses mots, à son ton et à ses silences.'],
-  ['INTIMITÉ', 'Que préserves-tu en frappant avant d’entrer dans la chambre ?', 'Tu protèges son espace personnel et sa pudeur.'],
-  ['DIGNITÉ', 'En parlant à un adulte comme à un adulte, tu respectes sa …', 'Chaque personne mérite d’être traitée avec considération.'],
-  ['ACCORD', 'Avant d’aider à la toilette, que demandes-tu à la personne ?', 'Tu vérifies qu’elle dit oui à l’aide que tu proposes.'],
-  ['LIMITES', 'Refuser un cadeau de valeur, c’est garder les … de son rôle.', 'Ce mot désigne les frontières de ta mission. Il est au pluriel.'],
-  ['RELAIS', 'Une tâche dépasse ton rôle. Tu cherches un … vers un autre professionnel.', 'Tu passes la main à une personne compétente.'],
-  ['ALERTE', 'Quel mot complète « donner l’… » quand tu repères un danger ?', 'Tu avertis rapidement la personne ou le service qui peut agir.'],
+  ['ÉCOUTE', 'Quand vous laissez la personne parler et que vous reformulez, vous pratiquez l’…', 'Vous prêtez attention à ses mots, à son ton et à ses silences.'],
+  ['INTIMITÉ', 'Que préservez-vous en frappant avant d’entrer dans la chambre ?', 'Vous protégez son espace personnel et sa pudeur.'],
+  ['DIGNITÉ', 'En parlant à un adulte comme à un adulte, vous respectez sa …', 'Chaque personne mérite d’être traitée avec considération.'],
+  ['ACCORD', 'Avant d’aider à la toilette, que demandez-vous à la personne ?', 'Vous vérifiez qu’elle accepte l’aide que vous proposez.'],
+  ['LIMITES', 'Refuser un cadeau de valeur, c’est garder les … de son rôle.', 'Ce mot désigne les frontières de votre mission. Il est au pluriel.'],
+  ['RELAIS', 'Une tâche dépasse votre rôle. Vous cherchez un … vers un autre professionnel.', 'Vous passez la main à une personne compétente.'],
+  ['ALERTE', 'Quel mot complète « donner l’… » quand vous repérez un danger ?', 'Vous avertissez rapidement la personne ou le service qui peut agir.'],
   ['HYGIÈNE', 'Se laver les mains est un geste d’…', 'Une tenue propre est un autre exemple.'],
-  ['OBJECTIVITÉ', 'Quelle règle suis-tu quand tu décris les faits sans donner ton avis ?', 'Tu écris « Mme X a mangé la moitié du repas » et tu décris ce que tu as vu.'],
+  ['OBJECTIVITÉ', 'Quelle règle suivez-vous quand vous décrivez les faits sans donner votre avis ?', 'Vous écrivez « Mme X a mangé la moitié du repas » pour rapporter ce que vous avez vu.'],
   ['TRANSMISSION', 'Comment appelle-t-on le fait de communiquer les informations utiles au collègue ou au référent ?', 'Le cahier de liaison sert à en garder une trace.']
 ];
 
@@ -260,8 +262,15 @@ const wordOrder = puzzle.map((_, i) => i).sort((a, b) =>
 );
 const startingWord = wordOrder.find(index => !puzzle[index].vertical);
 const storageKey = 'ediad-advf-grille-croisee-v2';
-const fresh = () => ({words: {}, mystery: false});
+const toLetters = value => normalize(value).replace(/[^A-Z]/g, '');
+const fresh = () => ({words: {}, letters: {}, mystery: false, mysteryLetters: {}});
 function load() {
+  const cleanLetters = (values, size) => Object.fromEntries(
+    Object.entries(values || {}).filter(([index, letter]) =>
+      Number.isInteger(Number(index)) && Number(index) >= 0 && Number(index) < size &&
+      typeof letter === 'string' && /^[A-Z]$/.test(letter)
+    )
+  );
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (saved && saved.words && typeof saved.words === 'object') {
@@ -269,7 +278,9 @@ function load() {
         words: Object.fromEntries(entries.flatMap((_, index) =>
           ['found', 'revealed'].includes(saved.words[index]) ? [[index, saved.words[index]]] : []
         )),
-        mystery: saved.mystery === true
+        letters: cleanLetters(saved.letters, width * height),
+        mystery: saved.mystery === true,
+        mysteryLetters: cleanLetters(saved.mysteryLetters, secret.length)
       };
     }
   } catch {}
@@ -281,107 +292,163 @@ function save() {
 const get = id => document.getElementById(id);
 const mobile = matchMedia('(max-width: 820px)');
 const editor = get('editor');
-const wordDialog = get('word-dialog');
-const answer = get('answer');
 const wordFeedback = get('word-feedback');
 const hint = get('hint');
-const mysteryAnswer = get('mystery-answer');
 const mysteryFeedback = get('mystery-feedback');
 const crossing = get('crossing');
+const validate = get('validate');
+const helped = new Set();
 
 let state = load();
 let current = state.words[startingWord]
   ? wordOrder.find(index => !state.words[index]) ?? startingWord
   : startingWord;
 let selectedCell = puzzle[current].cells[0];
-const drafts = {};
-const helped = new Set();
+let wordError = '';
+let mysteryError = '';
 const memberships = Array.from({length: width * height}, () => []);
 puzzle.forEach((entry, word) => entry.cells.forEach((position, letter) => {
   memberships[position].push({word, letter});
 }));
 
+function letterInput() {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.inputMode = 'text';
+  input.enterKeyHint = 'done';
+  input.autocomplete = 'off';
+  input.autocapitalize = 'characters';
+  input.spellcheck = false;
+  input.addEventListener('focus', () => input.select());
+  return input;
+}
+
+function bindLetter(input, {write, erase, move, enter}) {
+  input.addEventListener('input', event => {
+    if (event.isComposing || input.readOnly) return;
+    if (input.value) write(toLetters(event.data || input.value));
+    else erase(false);
+  });
+  input.addEventListener('compositionend', event => {
+    if (!input.readOnly) write(toLetters(event.data || input.value));
+  });
+  input.addEventListener('paste', event => {
+    event.preventDefault();
+    if (!input.readOnly) write(toLetters(event.clipboardData.getData('text')));
+  });
+  input.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    const {key} = event;
+    if (key === 'Enter') enter();
+    else if (key === 'Backspace' || key === 'Delete') erase(key === 'Backspace');
+    else if (key.startsWith('Arrow')) move(key);
+    else return;
+    event.preventDefault();
+  });
+}
+
+const board = get('board-frame');
+board.style.setProperty('--columns', width);
+board.style.setProperty('--rows', height);
 const grid = get('grid');
-grid.style.setProperty('--columns', width);
 const squares = memberships.map((words, position) => {
+  const cell = document.createElement('div');
+  grid.append(cell);
   if (!words.length) {
-    const block = document.createElement('span');
-    block.className = 'block';
-    block.setAttribute('aria-hidden', 'true');
-    grid.append(block);
+    cell.className = 'block';
+    cell.setAttribute('aria-hidden', 'true');
     return null;
   }
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'square';
-  const letter = document.createElement('span');
-  letter.className = 'letter';
-  letter.setAttribute('aria-hidden', 'true');
-  button.append(letter);
-  const number = starts.indexOf(position) + 1;
-  if (number) {
-    const label = document.createElement('span');
-    label.className = 'cell-no';
-    label.textContent = number;
-    label.setAttribute('aria-hidden', 'true');
-    button.classList.add('start');
-    button.append(label);
-  }
+  cell.className = 'square';
+  const input = letterInput();
+  cell.append(input);
   const marker = markers.get(position);
   if (marker) {
     const badge = document.createElement('span');
     badge.className = 'key-no';
     badge.textContent = marker;
     badge.setAttribute('aria-hidden', 'true');
-    button.classList.add('key');
-    button.append(badge);
+    cell.classList.add('key');
+    cell.append(badge);
   }
-  button.addEventListener('click', () => {
-    const first = words.find(link => !state.words[link.word]) ?? words[0];
-    const choice = words.find(link => link.word === current && !state.words[link.word]) ?? first;
-    select(choice.word, position);
+  input.addEventListener('focus', () => {
+    if (position === selectedCell) return;
+    const link = words.find(link => link.word === current && !state.words[link.word]) ??
+      words.find(link => !state.words[link.word]) ?? words[0];
+    select(link.word, position, false);
   });
-  button.addEventListener('keydown', event => {
-    const moves = {ArrowUp: -width, ArrowDown: width, ArrowLeft: -1, ArrowRight: 1};
-    const step = moves[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const row = Math.floor(position / width);
-    for (let cell = position + step; cell >= 0 && cell < memberships.length; cell += step) {
-      if (Math.abs(step) === 1 && Math.floor(cell / width) !== row) return;
-      if (squares[cell]) {
-        button.tabIndex = -1;
-        squares[cell].button.tabIndex = 0;
-        squares[cell].button.focus();
-        return;
-      }
-    }
+  bindLetter(input, {
+    write: letters => typeInWord(position, letters),
+    erase: backwards => eraseFromWord(position, backwards),
+    move: key => moveOnBoard(position, key),
+    enter: validateWord
   });
-  grid.append(button);
-  return {button, letter, number, marker};
+  return {cell, input, marker};
 });
 
 const navButtons = new Map();
 wordOrder.forEach(index => {
-  const entry = puzzle[index];
   const button = document.createElement('button');
   button.className = 'glass';
   button.type = 'button';
   button.addEventListener('click', () => select(index));
-  get(entry.vertical ? 'down' : 'across').append(button);
-  navButtons.set(index, button);
+  get(puzzle[index].vertical ? 'down' : 'across').append(button);
+  navButtons.set(index, [button]);
 });
+for (const [vertical, axis, size] of [[true, 'vertical', width], [false, 'horizontal', height]]) {
+  const rail = get(axis + '-numbers');
+  for (let offset = 0; offset < size; offset++) {
+    const index = puzzle.findIndex(entry => Boolean(entry.vertical) === vertical &&
+      (vertical ? entry.cells[0] % width : Math.floor(entry.cells[0] / width)) === offset);
+    if (index < 0) {
+      rail.append(document.createElement('span'));
+      continue;
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.addEventListener('click', () => select(index));
+    rail.append(button);
+    navButtons.get(index).push(button);
+  }
+}
 
 const mysteryCells = secretPositions.map((_, index) => {
-  const cell = document.createElement('span');
+  const cell = document.createElement('label');
   cell.className = 'mcell';
-  cell.setAttribute('aria-hidden', 'true');
   const label = document.createElement('small');
   label.textContent = index + 1;
-  const letter = document.createElement('span');
-  cell.append(label, letter);
+  label.setAttribute('aria-hidden', 'true');
+  const input = letterInput();
+  input.setAttribute('aria-label', 'Lettre mystère numéro ' + (index + 1));
+  input.setAttribute('aria-describedby', 'mystery-feedback');
+  cell.append(label, input);
   get('mystery-letters').append(cell);
-  return letter;
+  bindLetter(input, {
+    write: letters => {
+      if (!letters) { renderMystery(); return; }
+      for (let i = 0; i < letters.length && index + i < secret.length; i++) {
+        state.mysteryLetters[index + i] = letters[i];
+      }
+      mysteryError = '';
+      save();
+      renderMystery();
+      mysteryCells[Math.min(index + letters.length, secret.length - 1)].focus();
+    },
+    erase: backwards => {
+      if (state.mystery) return;
+      if (backwards && !state.mysteryLetters[index]) mysteryCells[index - 1]?.focus();
+      else delete state.mysteryLetters[index];
+      mysteryError = '';
+      save();
+      renderMystery();
+    },
+    move: key => {
+      if (key === 'ArrowLeft') mysteryCells[index - 1]?.focus();
+      if (key === 'ArrowRight') mysteryCells[index + 1]?.focus();
+    },
+    enter: validateMystery
+  });
+  return input;
 });
 
 function wordName(index) {
@@ -389,27 +456,36 @@ function wordName(index) {
   return entry.number + (entry.vertical ? ' vertical' : ' horizontal');
 }
 
+function confirmedLetter(position) {
+  const solved = memberships[position].find(link => state.words[link.word]);
+  return solved ? normalize(puzzle[solved.word].word)[solved.letter] : '';
+}
+function visibleLetter(position) {
+  return confirmedLetter(position) || state.letters[position] || '';
+}
 function renderGrid() {
-  const typed = normalize(drafts[current] || '');
   squares.forEach((square, position) => {
     if (!square) return;
     const words = memberships[position];
-    const active = words.find(link => link.word === current);
-    const solved = words.find(link => state.words[link.word]);
-    const placed = solved ? normalize(puzzle[solved.word].word)[solved.letter] : '';
-    square.letter.textContent = placed || (active ? typed[active.letter] || '' : '');
-    square.button.classList.toggle('placed', Boolean(solved));
-    square.button.classList.toggle('active', Boolean(active));
-    square.button.tabIndex = position === selectedCell ? 0 : -1;
-    square.button.setAttribute('aria-label', words.map(link => wordName(link.word)).join(' et ') +
-      (square.marker ? ', lettre mystère numéro ' + square.marker : '') +
-      (placed ? ', lettre ' + placed : ''));
+    const locked = Boolean(confirmedLetter(position));
+    const input = square.input;
+    const letter = visibleLetter(position);
+    if (input.value !== letter) input.value = letter;
+    input.readOnly = locked;
+    input.tabIndex = position === selectedCell ? 0 : -1;
+    square.cell.classList.toggle('placed', locked);
+    square.cell.classList.toggle('active', words.some(link => link.word === current));
+    input.setAttribute('aria-label', words.map(link =>
+      wordName(link.word) + ', lettre ' + (link.letter + 1)
+    ).join(' et ') + (square.marker ? ', repère orange numéro ' + square.marker : ''));
   });
-  navButtons.forEach((button, index) => {
+  navButtons.forEach((buttons, index) => {
     const solved = Boolean(state.words[index]);
-    button.textContent = puzzle[index].number + (solved ? ' ✓' : '');
-    button.setAttribute('aria-label', wordName(index) + (solved ? ', placé' : ''));
-    button.setAttribute('aria-pressed', String(current === index));
+    buttons.forEach(button => {
+      button.textContent = puzzle[index].number + (solved ? ' ✓' : '');
+      button.setAttribute('aria-label', wordName(index) + (solved ? ', placé' : ''));
+      button.setAttribute('aria-pressed', String(current === index));
+    });
   });
   const count = Object.keys(state.words).length;
   get('count').textContent = count + ' / ' + puzzle.length + ' mots';
@@ -425,33 +501,32 @@ function renderEditor() {
   crossing.hidden = !other;
   if (other) crossing.textContent = 'Lire le ' + wordName(other.word);
   get('clue').textContent = entry.clue;
-  get('word-label').textContent = solved ? 'Mot placé' : 'Ta réponse';
-  answer.value = solved ? entry.word : drafts[current] || '';
-  answer.readOnly = Boolean(solved);
-  answer.removeAttribute('aria-invalid');
-  get('validate').hidden = Boolean(solved);
+  validate.hidden = Boolean(solved);
   get('help').hidden = Boolean(solved) || usedHint;
   get('reveal').hidden = Boolean(solved) || !usedHint;
   get('next').hidden = !solved || Object.keys(state.words).length === puzzle.length;
   hint.hidden = !usedHint && !solved;
   hint.textContent = (solved ? '' : 'Première lettre : ' + entry.word[0] + '. ') + entry.hint;
   wordFeedback.classList.toggle('success', Boolean(solved));
-  wordFeedback.textContent = solved === 'revealed' ? 'Réponse affichée.' : solved ? 'Bien joué ! Le mot est placé.' : '';
+  wordFeedback.textContent = solved === 'revealed' ? 'Réponse affichée.' : solved ? 'Bien joué ! Le mot est placé.' : wordError;
   if (solved && Object.keys(state.words).length === puzzle.length) {
-    wordFeedback.textContent += state.mystery ? ' La grille est terminée.' : ' À toi de valider le mot mystère !';
+    wordFeedback.textContent += state.mystery ? ' La grille est terminée.' : ' Vous pouvez maintenant valider le mot mystère !';
   }
 }
 
 function renderMystery() {
-  const letters = state.mystery ? secret : normalize(mysteryAnswer.value);
-  mysteryCells.forEach((cell, index) => { cell.textContent = letters[index] || ''; });
+  mysteryCells.forEach((cell, index) => {
+    const value = state.mystery ? secret[index] : state.mysteryLetters[index] || '';
+    if (cell.value !== value) cell.value = value;
+    cell.readOnly = state.mystery;
+  });
   const complete = Object.keys(state.words).length === puzzle.length;
-  get('mystery-form').hidden = state.mystery;
-  if (state.mystery) {
-    mysteryFeedback.classList.add('success');
-    mysteryFeedback.textContent = 'Mot mystère trouvé : ' + secret.toLowerCase() +
-      '. Il se traduit dans les gestes du quotidien, envers la personne, ses choix et son lieu de vie.';
-  }
+  get('mystery-submit').hidden = state.mystery;
+  mysteryFeedback.classList.toggle('success', state.mystery);
+  mysteryFeedback.textContent = state.mystery
+    ? 'Mot mystère trouvé : ' + secret.toLowerCase() +
+      '. Il se traduit dans les gestes du quotidien, envers la personne, ses choix et son lieu de vie.'
+    : mysteryError;
   get('finished').hidden = !complete || !state.mystery;
   if (complete && state.mystery) {
     const revealed = Object.values(state.words).filter(value => value === 'revealed').length;
@@ -460,79 +535,100 @@ function renderMystery() {
   }
 }
 
-function select(index, position = puzzle[index].cells[0]) {
+function select(index, position, focus = true) {
+  const cells = puzzle[index].cells;
+  if (current !== index) wordError = '';
   current = index;
-  selectedCell = position;
+  selectedCell = position ?? cells.find(cell => !visibleLetter(cell)) ??
+    cells.find(cell => !confirmedLetter(cell)) ?? cells[0];
   renderGrid();
   renderEditor();
-  if (mobile.matches && !wordDialog.open) wordDialog.showModal();
-  if (state.words[current]) {
-    (mobile.matches ? get('close-editor') : answer).focus();
-  } else {
-    answer.focus();
+  if (focus) squares[selectedCell].input.focus();
+}
+
+function typeInWord(position, letters) {
+  const cells = puzzle[current].cells;
+  if (!letters) { renderGrid(); return; }
+  let offset = cells.indexOf(position);
+  for (const letter of letters) {
+    while (offset < cells.length && confirmedLetter(cells[offset])) offset++;
+    if (offset >= cells.length) break;
+    state.letters[cells[offset++]] = letter;
+  }
+  const next = cells.slice(offset).find(cell => !confirmedLetter(cell));
+  wordError = '';
+  save();
+  select(current, next ?? position);
+}
+
+function eraseFromWord(position, backwards) {
+  if (state.letters[position] && !confirmedLetter(position)) {
+    delete state.letters[position];
+    wordError = '';
+    save();
+    renderGrid();
+    renderEditor();
+    return;
+  }
+  if (!backwards) return;
+  const cells = puzzle[current].cells;
+  const previous = cells.slice(0, cells.indexOf(position)).reverse().find(cell => !confirmedLetter(cell));
+  if (previous !== undefined) select(current, previous);
+}
+
+function moveOnBoard(position, key) {
+  const moves = {ArrowUp: -width, ArrowDown: width, ArrowLeft: -1, ArrowRight: 1};
+  const step = moves[key];
+  const row = Math.floor(position / width);
+  for (let cell = position + step; cell >= 0 && cell < memberships.length; cell += step) {
+    if (Math.abs(step) === 1 && Math.floor(cell / width) !== row) return;
+    if (!squares[cell]) continue;
+    const link = memberships[cell].find(link => Boolean(puzzle[link.word].vertical) === (Math.abs(step) === width))
+      ?? memberships[cell][0];
+    select(link.word, cell);
+    return;
   }
 }
 
 function placeWord(status) {
   state.words[current] = status;
-  delete drafts[current];
+  puzzle[current].cells.forEach(cell => { delete state.letters[cell]; });
+  wordError = '';
   save();
   renderGrid();
   renderEditor();
   renderMystery();
-  if (!get('next').hidden) {
-    get('next').focus();
-  } else if (mobile.matches) {
-    get('close-editor').focus();
-  } else if (!state.mystery) {
-    mysteryAnswer.focus();
-  } else {
-    squares[selectedCell].button.focus();
-  }
 }
 
-function moveEditor() {
-  if (mobile.matches) {
-    wordDialog.append(editor);
-  } else {
-    if (wordDialog.open) wordDialog.close();
-    get('editor-home').append(editor);
-  }
-}
-
-get('word-form').addEventListener('submit', event => {
-  event.preventDefault();
+function validateWord() {
   if (state.words[current]) return;
-  const guess = normalize(answer.value);
   const entry = puzzle[current];
-  if (guess === normalize(entry.word)) {
+  const letters = entry.cells.map(visibleLetter);
+  if (letters.join('') === normalize(entry.word)) {
     placeWord('found');
+    wordFeedback.tabIndex = -1;
+    wordFeedback.focus();
     return;
   }
-  answer.setAttribute('aria-invalid', 'true');
-  if (!guess) {
-    wordFeedback.textContent = 'Écris un mot pour essayer.';
-  } else if (guess.length !== entry.word.length) {
-    wordFeedback.textContent = 'Ce mot comporte ' + entry.word.length + ' lettres. Tu peux réessayer.';
-  } else {
-    wordFeedback.textContent = 'Essaie encore. Tu peux demander un indice.';
-  }
-  answer.focus();
-});
-
-answer.addEventListener('input', () => {
-  drafts[current] = answer.value;
-  wordFeedback.textContent = '';
-  answer.removeAttribute('aria-invalid');
-  renderGrid();
-});
-
+  wordError = letters.includes('')
+    ? 'Il manque des lettres dans ce mot.'
+    : 'Ce mot ne correspond pas à l’indice. Vous pouvez modifier les lettres.';
+  renderEditor();
+  wordFeedback.tabIndex = -1;
+  wordFeedback.focus();
+}
+validate.addEventListener('click', validateWord);
 get('help').addEventListener('click', () => {
   helped.add(current);
   renderEditor();
-  answer.focus();
+  hint.tabIndex = -1;
+  hint.focus();
 });
-get('reveal').addEventListener('click', () => placeWord('revealed'));
+get('reveal').addEventListener('click', () => {
+  placeWord('revealed');
+  wordFeedback.tabIndex = -1;
+  wordFeedback.focus();
+});
 get('next').addEventListener('click', () => {
   const start = wordOrder.indexOf(current);
   const order = wordOrder.map((_, offset) => wordOrder[(start + offset + 1) % puzzle.length]);
@@ -543,31 +639,27 @@ crossing.addEventListener('click', () => {
   const other = memberships[selectedCell].find(link => link.word !== current);
   if (other) select(other.word, selectedCell);
 });
-get('close-editor').addEventListener('click', () => {
-  wordDialog.close();
-  squares[selectedCell].button.focus();
-});
-get('mystery-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const guess = normalize(mysteryAnswer.value);
-  if (guess === secret) {
+
+function validateMystery() {
+  if (state.mystery) return;
+  const letters = mysteryCells.map((_, index) => state.mysteryLetters[index] || '');
+  if (letters.join('') === secret) {
     state.mystery = true;
+    mysteryError = '';
     save();
     renderMystery();
-    get('mystery-title').tabIndex = -1;
-    get('mystery-title').focus();
+    mysteryFeedback.tabIndex = -1;
+    mysteryFeedback.focus();
     return;
   }
-  mysteryAnswer.setAttribute('aria-invalid', 'true');
-  mysteryFeedback.textContent = guess.length !== secret.length
-    ? 'Il te faut un mot de 7 lettres.'
-    : 'Vérifie les lettres des cases orange dans l’ordre des chiffres.';
-  mysteryAnswer.focus();
-});
-mysteryAnswer.addEventListener('input', () => {
+  mysteryError = letters.includes('')
+    ? 'Il manque des lettres dans les cases numérotées.'
+    : 'Vérifiez les lettres des cases orange dans l’ordre des chiffres.';
   renderMystery();
-  mysteryFeedback.textContent = '';
-  mysteryAnswer.removeAttribute('aria-invalid');
+}
+get('mystery-form').addEventListener('submit', event => {
+  event.preventDefault();
+  validateMystery();
 });
 
 const resetDialog = get('reset-dialog');
@@ -578,26 +670,24 @@ get('reset').addEventListener('click', () => {
 resetDialog.addEventListener('close', () => {
   if (resetDialog.returnValue !== 'reset') return;
   state = fresh();
-  Object.keys(drafts).forEach(index => { delete drafts[index]; });
   helped.clear();
-  current = startingWord;
-  selectedCell = puzzle[current].cells[0];
-  mysteryAnswer.value = '';
-  mysteryAnswer.removeAttribute('aria-invalid');
-  mysteryFeedback.textContent = '';
-  mysteryFeedback.classList.remove('success');
+  wordError = '';
+  mysteryError = '';
   save();
-  renderGrid();
-  renderEditor();
+  select(startingWord, puzzle[startingWord].cells[0], false);
   renderMystery();
 });
 
+function moveEditor() {
+  get(mobile.matches ? 'editor-mobile' : 'editor-home').append(editor);
+}
 if (mobile.addEventListener) mobile.addEventListener('change', moveEditor);
 else mobile.addListener(moveEditor);
 moveEditor();
 renderGrid();
 renderEditor();
 renderMystery();
+
 </script>
 </body>
 </html>
