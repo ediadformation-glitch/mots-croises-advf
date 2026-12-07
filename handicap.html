@@ -137,8 +137,6 @@ dialog::backdrop{background:#0d373b77}
 .word-group h3{margin:6px 0 0;color:var(--muted);font-size:.73rem;font-weight:750}
 .word-options{display:flex;flex-wrap:wrap;gap:4px}
 .word-option{min-height:39px;font-size:.77rem;letter-spacing:.02em;padding:5px 10px}
-.word-option.dimmed{opacity:.64}
-.word-option:disabled{opacity:.55}
 .word-option.used{background:#e2eee8;text-decoration:line-through;color:#35584f;opacity:.72}
 .mobile-link{display:none}
 .mystery-row{display:grid;grid-template-columns:repeat(var(--size),minmax(0,1fr));gap:3px;max-width:455px;margin-bottom:10px}
@@ -172,7 +170,7 @@ dialog::backdrop{background:#0d373b77}
     </div>
   </section>
   <div class="instructions">
-    <span>Cliquez sur la première case d’un mot pour afficher sa définition, puis choisissez le mot dans la liste.</span>
+    <span>Cliquez sur la première case pour lire la définition. Écrivez le mot dans la grille, puis validez-le.</span>
     <a class="legend" href="#mystery"><span class="swatch" aria-hidden="true">1</span>Les cases orange révèlent le nom d’une maladie.</a>
   </div>
   <div class="layout">
@@ -199,7 +197,7 @@ dialog::backdrop{background:#0d373b77}
     </section>
     <section class="card word-bank" id="word-bank" aria-labelledby="bank-title">
       <div class="grid-head"><h2 id="bank-title">Les 20 mots à caser</h2><a class="mobile-link" href="#puzzle">Revenir à la grille</a></div>
-      <p class="bank-intro">Les mots sont rangés du plus court au plus long.</p>
+      <p class="bank-intro">Les mots sont classés par longueur. Cliquez sur un mot déjà validé pour le barrer.</p>
       <p class="slot-status" id="bank-selection"></p>
       <p class="definition mobile-link" id="bank-definition"></p>
       <p class="feedback" id="bank-feedback" role="status"></p>
@@ -235,10 +233,10 @@ const data = {"width": 15, "height": 19, "words": ["AAH", "PCH", "TSA", "APA", "
 const {width, height} = data;
 const get = id => document.getElementById(id);
 const definitions = {
-  "AAH": "Allocation aux adultes handicapés.",
+  "AAH": "Aide financière destinée aux adultes en situation de handicap disposant de ressources modestes.",
   "PCH": "Prestation qui aide à financer des besoins liés au handicap, par exemple une aide humaine ou technique.",
-  "TSA": "Sigle de « trouble du spectre de l’autisme ».",
-  "APA": "Allocation personnalisée d’autonomie.",
+  "TSA": "Trouble du développement qui peut affecter la communication et les interactions sociales, avec des comportements ou des intérêts répétitifs.",
+  "APA": "Allocation destinée aux personnes âgées pour les aider à préserver leur autonomie.",
   "CROHN": "Nom de la maladie inflammatoire chronique de l’intestin étudiée dans le cours.",
   "MENTAL": "Type de handicap lié à une déficience intellectuelle.",
   "REPÈRES": "Indications qui aident à se situer dans le temps ou l’espace, comme un emploi du temps visuel.",
@@ -278,7 +276,7 @@ entries.forEach((entry, index) => entry.cells.forEach((position, offset) => {
 }));
 
 const storageKey = 'ediad-advf-handicap-mots-cases-v1';
-const fresh = () => ({placed:{}, letters:{}, hints:{}, mysteryLetters:{}, found:false});
+const fresh = () => ({placed:{}, crossed:{}, letters:{}, hints:{}, mysteryLetters:{}, found:false});
 function load() {
   const clean = (data, size) => Object.fromEntries(Object.entries(data || {}).filter(([i, value]) =>
     /^\d+$/.test(i) && Number(i) < size && typeof value === 'string' && /^[A-Z]$/.test(value)));
@@ -287,6 +285,7 @@ function load() {
     if (saved && typeof saved === 'object') {
       return {
         placed:Object.fromEntries(entries.flatMap((_,i) => saved.placed?.[i] === true ? [[i,true]] : [])),
+        crossed:Object.fromEntries(entries.flatMap((_,i) => saved.placed?.[i] === true && saved.crossed?.[i] === true ? [[i,true]] : [])),
         letters:clean(saved.letters,width * height),
         hints:clean(saved.hints,width * height),
         mysteryLetters:clean(saved.mysteryLetters,solutionName.length),
@@ -304,7 +303,6 @@ let current = !state.placed[starterIndex] ? starterIndex : order.find(i => !stat
 let selected = entries[current].cells[0];
 let feedback = {text:'', success:false};
 let mysteryError = '';
-const mobile = matchMedia('(max-width: 820px)');
 
 function label(index) {
   const entry = entries[index];
@@ -433,7 +431,7 @@ groups.forEach((indices,length) => {
     button.type = 'button';
     button.className = 'glass word-option';
     button.textContent = entries[i].word;
-    button.addEventListener('click', () => chooseWord(i));
+    button.addEventListener('click', () => toggleWord(i));
     options.append(button);
     bank.set(i,button);
   });
@@ -507,14 +505,13 @@ function render() {
     button.setAttribute('aria-pressed',String(index === current));
   });
   bank.forEach((button,index) => {
-    button.disabled = Boolean(state.placed[index]) || (starting && index !== starterIndex);
-    button.classList.toggle('dimmed',entries[index].letters.length !== active.letters.length || (starting && index !== starterIndex));
-    button.classList.toggle('used',Boolean(state.placed[index]));
-    button.setAttribute('aria-label',entries[index].word + (state.placed[index] ? ', placé' : ''));
+    const crossed = Boolean(state.crossed[index]);
+    button.classList.toggle('used',crossed);
+    button.setAttribute('aria-pressed',String(crossed));
   });
   const targets = [get('feedback'),get('bank-feedback')];
   targets.forEach(target => {
-    const display = target.id === 'bank-feedback' ? feedback.bank : !feedback.bank || feedback.success;
+    const display = target.id === 'bank-feedback' ? feedback.bank : !feedback.bank;
     target.textContent = display ? feedback.text : '';
     target.classList.toggle('success',feedback.success);
   });
@@ -565,20 +562,20 @@ function moveGrid(position,key) {
     return;
   }
 }
-function chooseWord(index) {
-  if (state.placed[current]) {
-    feedback = {text:'Choisissez un autre emplacement dans la grille.',bank:true};
-  } else if (entries[index].letters.length !== entries[current].letters.length) {
-    feedback = {text:'Cet emplacement a ' + entries[current].letters.length + ' cases. Choisissez un mot de cette longueur.',bank:true};
-  } else if (index !== current) {
-    feedback = {text:'Ce mot ne va pas à cet emplacement. Essayez un autre mot de la même longueur.',bank:true};
+function toggleWord(index) {
+  const word = entries[index].word;
+  if (!state.placed[index]) {
+    feedback = {text:'Écrivez et validez ce mot dans la grille avant de le barrer.',bank:true};
   } else {
-    place(true);
-    return;
+    const crossed = !state.crossed[index];
+    if (crossed) state.crossed[index] = true;
+    else delete state.crossed[index];
+    feedback = {text:crossed ? word + ' est barré.' : 'Marquage retiré pour ' + word + '.',bank:true,success:true};
+    save();
   }
   render();
 }
-function place(fromBank) {
+function place() {
   const word = entries[current].word;
   state.placed[current] = true;
   entries[current].cells.forEach(cell => { delete state.letters[cell]; });
@@ -588,18 +585,18 @@ function place(fromBank) {
     current = next;
     selected = entries[next].cells.find(cell => !lockedLetter(cell)) ?? entries[next].cells[0];
   }
-  feedback = {text:word + ' est bien placé.',success:true,bank:fromBank};
+  feedback = {text:word + ' est bien placé. Vous pouvez le barrer dans la liste.',success:true};
   render();
-  const message = get(fromBank && !mobile.matches ? 'bank-feedback' : 'feedback');
+  const message = get('feedback');
   message.tabIndex = -1;
-  message.focus({preventScroll:fromBank && !mobile.matches});
+  message.focus();
 }
 function validateGrid() {
   if (state.placed[current]) return;
   const entry = entries[current];
   const guess = entry.cells.map(visibleLetter);
   if (guess.join('') === entry.letters) {
-    place(false);
+    place();
     return;
   }
   feedback = {text:guess.includes('') ? 'Il manque des lettres dans cet emplacement.' :
