@@ -136,7 +136,7 @@ dialog::backdrop{background:#0d373b77}
 .word-group{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:start;gap:4px;padding-top:7px;margin-top:7px;border-top:1px solid var(--line)}
 .word-group h3{margin:6px 0 0;color:var(--muted);font-size:.73rem;font-weight:750}
 .word-options{display:flex;flex-wrap:wrap;gap:4px}
-.word-option{min-height:39px;font-size:.77rem;letter-spacing:.02em;padding:5px 10px}
+.word-option{display:inline-flex;align-items:center;min-height:39px;font-size:.77rem;font-weight:700;letter-spacing:.02em;padding:5px 10px;border:1px solid #a9c8c0;border-radius:999px;background:#f0f8f2}
 .word-option.used{background:#e2eee8;text-decoration:line-through;color:#35584f;opacity:.72}
 .mobile-link{display:none}
 .mystery-row{display:grid;grid-template-columns:repeat(var(--size),minmax(0,1fr));gap:3px;max-width:455px;margin-bottom:10px}
@@ -197,10 +197,9 @@ dialog::backdrop{background:#0d373b77}
     </section>
     <section class="card word-bank" id="word-bank" aria-labelledby="bank-title">
       <div class="grid-head"><h2 id="bank-title">Les 20 mots à caser</h2><a class="mobile-link" href="#puzzle">Revenir à la grille</a></div>
-      <p class="bank-intro">Les mots sont classés par longueur. Cliquez sur un mot déjà validé pour le barrer.</p>
+      <p class="bank-intro">Les mots sont classés par longueur. Une bonne réponse barre le mot dans la liste.</p>
       <p class="slot-status" id="bank-selection"></p>
       <p class="definition mobile-link" id="bank-definition"></p>
-      <p class="feedback" id="bank-feedback" role="status"></p>
       <div id="words"></div>
     </section>
     <section class="card mystery" id="mystery" aria-labelledby="mystery-title">
@@ -276,7 +275,7 @@ entries.forEach((entry, index) => entry.cells.forEach((position, offset) => {
 }));
 
 const storageKey = 'ediad-advf-handicap-mots-cases-v1';
-const fresh = () => ({placed:{}, crossed:{}, letters:{}, hints:{}, mysteryLetters:{}, found:false});
+const fresh = () => ({placed:{}, letters:{}, hints:{}, mysteryLetters:{}, found:false});
 function load() {
   const clean = (data, size) => Object.fromEntries(Object.entries(data || {}).filter(([i, value]) =>
     /^\d+$/.test(i) && Number(i) < size && typeof value === 'string' && /^[A-Z]$/.test(value)));
@@ -285,7 +284,6 @@ function load() {
     if (saved && typeof saved === 'object') {
       return {
         placed:Object.fromEntries(entries.flatMap((_,i) => saved.placed?.[i] === true ? [[i,true]] : [])),
-        crossed:Object.fromEntries(entries.flatMap((_,i) => saved.placed?.[i] === true && saved.crossed?.[i] === true ? [[i,true]] : [])),
         letters:clean(saved.letters,width * height),
         hints:clean(saved.hints,width * height),
         mysteryLetters:clean(saved.mysteryLetters,solutionName.length),
@@ -427,13 +425,11 @@ groups.forEach((indices,length) => {
   const options = document.createElement('div');
   options.className = 'word-options';
   indices.forEach(i => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'glass word-option';
-    button.textContent = entries[i].word;
-    button.addEventListener('click', () => toggleWord(i));
-    options.append(button);
-    bank.set(i,button);
+    const word = document.createElement('span');
+    word.className = 'word-option';
+    word.textContent = entries[i].word;
+    options.append(word);
+    bank.set(i,word);
   });
   group.append(title,options);
   get('words').append(group);
@@ -504,17 +500,12 @@ function render() {
     button.setAttribute('aria-label',label(index) + (state.placed[index] ? ', placé' : ''));
     button.setAttribute('aria-pressed',String(index === current));
   });
-  bank.forEach((button,index) => {
-    const crossed = Boolean(state.crossed[index]);
-    button.classList.toggle('used',crossed);
-    button.setAttribute('aria-pressed',String(crossed));
+  bank.forEach((word,index) => {
+    word.classList.toggle('used',Boolean(state.placed[index]));
   });
-  const targets = [get('feedback'),get('bank-feedback')];
-  targets.forEach(target => {
-    const display = target.id === 'bank-feedback' ? feedback.bank : !feedback.bank;
-    target.textContent = display ? feedback.text : '';
-    target.classList.toggle('success',feedback.success);
-  });
+  const message = get('feedback');
+  message.textContent = feedback.text;
+  message.classList.toggle('success',feedback.success);
   renderMystery();
 }
 function select(index, position, focus = false) {
@@ -562,19 +553,6 @@ function moveGrid(position,key) {
     return;
   }
 }
-function toggleWord(index) {
-  const word = entries[index].word;
-  if (!state.placed[index]) {
-    feedback = {text:'Écrivez et validez ce mot dans la grille avant de le barrer.',bank:true};
-  } else {
-    const crossed = !state.crossed[index];
-    if (crossed) state.crossed[index] = true;
-    else delete state.crossed[index];
-    feedback = {text:crossed ? word + ' est barré.' : 'Marquage retiré pour ' + word + '.',bank:true,success:true};
-    save();
-  }
-  render();
-}
 function place() {
   const word = entries[current].word;
   state.placed[current] = true;
@@ -585,7 +563,7 @@ function place() {
     current = next;
     selected = entries[next].cells.find(cell => !lockedLetter(cell)) ?? entries[next].cells[0];
   }
-  feedback = {text:word + ' est bien placé. Vous pouvez le barrer dans la liste.',success:true};
+  feedback = {text:word + ' est bien placé et barré dans la liste.',success:true};
   render();
   const message = get('feedback');
   message.tabIndex = -1;
