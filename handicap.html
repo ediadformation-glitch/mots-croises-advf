@@ -167,7 +167,7 @@ dialog::backdrop{background:#0d373b77}
     </div>
   </section>
   <div class="instructions">
-    <span>Sélectionnez un emplacement, puis choisissez un mot de la liste.</span>
+    <span>Une lettre est déjà placée. Sélectionnez un emplacement, puis choisissez un mot de la liste.</span>
     <a class="legend" href="#mystery"><span class="swatch" aria-hidden="true">1</span>Les cases orange révèlent le nom d’une maladie.</a>
   </div>
   <div class="layout">
@@ -280,7 +280,9 @@ function label(index) {
 }
 function lockedLetter(position) {
   const link = membership[position].find(item => state.placed[item.index]);
-  return link ? entries[link.index].letters[link.offset] : state.hints[position] || '';
+  if (link) return entries[link.index].letters[link.offset];
+  const first = entries[order[0]];
+  return position === first.cells[0] ? first.letters[0] : state.hints[position] || '';
 }
 function visibleLetter(position) {
   return lockedLetter(position) || state.letters[position] || '';
