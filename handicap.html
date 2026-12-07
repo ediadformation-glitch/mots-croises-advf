@@ -125,6 +125,10 @@ dialog::backdrop{background:#0d373b77}
 .mystery{grid-column:2;grid-row:2}
 .word-bank,.grid-card,.mystery{scroll-margin:12px}
 .placement{padding:9px 10px 11px;background:#edf7f1;border-radius:12px;margin-bottom:12px}
+.definition{margin:5px 0 0;font-size:.95rem;font-weight:650}
+.starter-note{margin:7px 0 0;font-size:.88rem}
+.starter-note strong{display:inline-block;padding:2px 6px;margin-right:3px;border-radius:4px;background:#1a615d;color:white;letter-spacing:.13em}
+.square.starter{box-shadow:inset 0 0 0 2px #238579;background:#b1e3d3}
 .slot-status{color:var(--teal-dark);font-weight:780;font-size:.86rem;margin:0}
 .placement .actions{gap:5px}
 .placement .actions button,.placement .actions a{min-height:36px;font-size:.8rem;padding:6px 10px}
@@ -134,7 +138,8 @@ dialog::backdrop{background:#0d373b77}
 .word-options{display:flex;flex-wrap:wrap;gap:4px}
 .word-option{min-height:39px;font-size:.77rem;letter-spacing:.02em;padding:5px 10px}
 .word-option.dimmed{opacity:.64}
-.word-option:disabled{background:#e2eee8;text-decoration:line-through;color:#35584f;opacity:.72}
+.word-option:disabled{opacity:.55}
+.word-option.used{background:#e2eee8;text-decoration:line-through;color:#35584f;opacity:.72}
 .mobile-link{display:none}
 .mystery-row{display:grid;grid-template-columns:repeat(var(--size),minmax(0,1fr));gap:3px;max-width:455px;margin-bottom:10px}
 .mystery-row .mcell{width:100%;height:39px;min-width:0;border-radius:5px}
@@ -167,7 +172,7 @@ dialog::backdrop{background:#0d373b77}
     </div>
   </section>
   <div class="instructions">
-    <span>Une lettre est déjà placée. Sélectionnez un emplacement, puis choisissez un mot de la liste.</span>
+    <span>Cliquez sur la première case d’un mot pour afficher sa définition, puis choisissez le mot dans la liste.</span>
     <a class="legend" href="#mystery"><span class="swatch" aria-hidden="true">1</span>Les cases orange révèlent le nom d’une maladie.</a>
   </div>
   <div class="layout">
@@ -176,6 +181,8 @@ dialog::backdrop{background:#0d373b77}
       <progress id="progress" value="0" max="20" aria-label="Mots placés"></progress>
       <div class="placement">
         <p id="selected" class="slot-status"></p>
+        <p id="definition" class="definition"></p>
+        <p id="starter-note" class="starter-note" hidden><strong>A _ _</strong> Lisez la définition pour trouver le premier mot.</p>
         <div class="actions">
           <button type="button" class="primary" id="validate">Valider la saisie</button>
           <button type="button" class="glass" id="help">Une lettre d’aide</button>
@@ -194,6 +201,7 @@ dialog::backdrop{background:#0d373b77}
       <div class="grid-head"><h2 id="bank-title">Les 20 mots à caser</h2><a class="mobile-link" href="#puzzle">Revenir à la grille</a></div>
       <p class="bank-intro">Les mots sont rangés du plus court au plus long.</p>
       <p class="slot-status" id="bank-selection"></p>
+      <p class="definition mobile-link" id="bank-definition"></p>
       <p class="feedback" id="bank-feedback" role="status"></p>
       <div id="words"></div>
     </section>
@@ -226,6 +234,28 @@ dialog::backdrop{background:#0d373b77}
 const data = {"width": 15, "height": 19, "words": ["AAH", "PCH", "TSA", "APA", "CROHN", "MENTAL", "REPÈRES", "FATIGUE", "ÉPILEPSIE", "FAUTEUIL", "DIABÈTE", "PSYCHIQUE", "AUTONOMIE", "HANDICAP", "DÉFICIENCE", "BIPOLARITÉ", "ADAPTATION", "COMMUNICATION", "ESSOUFFLEMENT", "CHARCOT"], "positions": [[14, 5, 1], [7, 1, 0], [16, 10, 1], [0, 1, 1], [8, 12, 1], [10, 5, 0], [4, 0, 0], [2, 0, 0], [12, 2, 0], [6, 4, 0], [2, 13, 1], [4, 2, 1], [0, 1, 0], [8, 0, 1], [8, 4, 0], [18, 5, 0], [14, 0, 0], [2, 9, 1], [2, 6, 1], [16, 4, 0]], "markers": [[12, 4], [0, 5], [17, 10], [6, 9], [2, 0], [6, 4], [3, 13], [4, 6], [9, 0], [12, 12], [13, 0], [8, 13], [2, 9], [16, 6], [4, 0], [11, 0], [8, 7], [14, 2], [10, 2], [0, 2], [18, 14]]};
 const {width, height} = data;
 const get = id => document.getElementById(id);
+const definitions = {
+  "AAH": "Allocation aux adultes handicapés.",
+  "PCH": "Prestation qui aide à financer des besoins liés au handicap, par exemple une aide humaine ou technique.",
+  "TSA": "Sigle de « trouble du spectre de l’autisme ».",
+  "APA": "Allocation personnalisée d’autonomie.",
+  "CROHN": "Nom de la maladie inflammatoire chronique de l’intestin étudiée dans le cours.",
+  "MENTAL": "Type de handicap lié à une déficience intellectuelle.",
+  "REPÈRES": "Indications qui aident à se situer dans le temps ou l’espace, comme un emploi du temps visuel.",
+  "FATIGUE": "Manque d’énergie qui peut rendre les gestes du quotidien plus difficiles.",
+  "ÉPILEPSIE": "Affection neurologique caractérisée par des crises qui peuvent se répéter.",
+  "FAUTEUIL": "Aide technique roulante qui facilite les déplacements.",
+  "DIABÈTE": "Maladie chronique caractérisée par un taux de sucre trop élevé dans le sang.",
+  "PSYCHIQUE": "Type de handicap lié aux conséquences de troubles de la santé mentale.",
+  "AUTONOMIE": "Capacité à faire des choix et à agir par soi-même.",
+  "HANDICAP": "Limitation d’activité ou restriction de participation dans un environnement donné.",
+  "DÉFICIENCE": "Altération d’une fonction physique, sensorielle, mentale ou intellectuelle.",
+  "BIPOLARITÉ": "Trouble de l’humeur pouvant comporter des épisodes de dépression et des périodes d’exaltation.",
+  "ADAPTATION": "Modification d’une aide, d’un geste ou d’un environnement en fonction des besoins de la personne.",
+  "COMMUNICATION": "Échange d’informations entre personnes, par la parole, les gestes ou des supports visuels.",
+  "ESSOUFFLEMENT": "Sensation de manquer d’air, notamment lors d’un effort.",
+  "CHARCOT": "Nom de la maladie neurologique progressive aussi appelée SLA."
+};
 const lettersOnly = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
 const entries = data.words.map((word, i) => {
   const [row, column, vertical] = data.positions[i];
@@ -237,6 +267,8 @@ const entries = data.words.map((word, i) => {
 const starts = [...new Set(entries.map(entry => entry.cells[0]))].sort((a,b) => a-b);
 entries.forEach(entry => { entry.number = starts.indexOf(entry.cells[0]) + 1; });
 const order = entries.map((_, i) => i).sort((a,b) => entries[a].number - entries[b].number);
+const starterIndex = entries.findIndex(entry => entry.word === 'APA');
+const starterCell = entries[starterIndex].cells[0];
 const secret = ['INSUFFISANCE', 'CARDIAQUE'];
 const solutionName = secret.join('');
 const markerNumbers = new Map(data.markers.map(([row,col],i) => [row * width + col, i + 1]));
@@ -268,7 +300,7 @@ function save() {
   try { localStorage.setItem(storageKey,JSON.stringify(state)); } catch {}
 }
 let state = load();
-let current = order.find(i => !state.placed[i]) ?? order[0];
+let current = !state.placed[starterIndex] ? starterIndex : order.find(i => !state.placed[i]) ?? order[0];
 let selected = entries[current].cells[0];
 let feedback = {text:'', success:false};
 let mysteryError = '';
@@ -281,8 +313,7 @@ function label(index) {
 function lockedLetter(position) {
   const link = membership[position].find(item => state.placed[item.index]);
   if (link) return entries[link.index].letters[link.offset];
-  const first = entries[order[0]];
-  return position === first.cells[0] ? first.letters[0] : state.hints[position] || '';
+  return position === starterCell ? entries[starterIndex].letters[0] : state.hints[position] || '';
 }
 function visibleLetter(position) {
   return lockedLetter(position) || state.letters[position] || '';
@@ -349,8 +380,10 @@ const squares = membership.map((links, position) => {
     (marker ? ', case orange numéro ' + marker : ''));
   input.addEventListener('focus', () => {
     if (selected === position) return;
-    const next = links.find(link => link.index === current && !state.placed[link.index]) ??
-      links.find(link => !state.placed[link.index]) ?? links[0];
+    const beginnings = links.filter(link => link.offset === 0 && !state.placed[link.index]);
+    const candidates = beginnings.length ? beginnings : links;
+    const next = candidates.find(link => link.index === current && !state.placed[link.index]) ??
+      candidates.find(link => !state.placed[link.index]) ?? candidates[0];
     select(next.index,position);
   });
   bindLetter(input, {
@@ -447,6 +480,10 @@ function render() {
   get('progress').value = count;
   get('selected').textContent = 'Emplacement ' + label(current) + ' · ' + active.letters.length + ' lettres';
   get('bank-selection').textContent = 'Sélection : ' + label(current) + ' · ' + active.letters.length + ' lettres';
+  const starting = current === starterIndex && !state.placed[starterIndex];
+  get('definition').textContent = definitions[active.word];
+  get('bank-definition').textContent = definitions[active.word];
+  get('starter-note').hidden = !starting;
   get('validate').disabled = Boolean(state.placed[current]);
   get('help').disabled = active.cells.every(lockedLetter);
   const other = membership[selected].find(item => item.index !== current);
@@ -461,6 +498,7 @@ function render() {
     input.readOnly = locked;
     input.tabIndex = position === selected ? 0 : -1;
     square.cell.classList.toggle('placed',locked);
+    square.cell.classList.toggle('starter',position === starterCell && !state.placed[starterIndex]);
     square.cell.classList.toggle('active',active.cells.includes(position));
   });
   nav.forEach((button,index) => {
@@ -469,8 +507,9 @@ function render() {
     button.setAttribute('aria-pressed',String(index === current));
   });
   bank.forEach((button,index) => {
-    button.disabled = Boolean(state.placed[index]);
-    button.classList.toggle('dimmed',entries[index].letters.length !== active.letters.length);
+    button.disabled = Boolean(state.placed[index]) || (starting && index !== starterIndex);
+    button.classList.toggle('dimmed',entries[index].letters.length !== active.letters.length || (starting && index !== starterIndex));
+    button.classList.toggle('used',Boolean(state.placed[index]));
     button.setAttribute('aria-label',entries[index].word + (state.placed[index] ? ', placé' : ''));
   });
   const targets = [get('feedback'),get('bank-feedback')];
@@ -647,7 +686,7 @@ resetDialog.addEventListener('close',() => {
   mysteryError = '';
   feedback = {text:'',success:false};
   save();
-  select(order[0]);
+  select(starterIndex);
 });
 render();
 
